@@ -482,7 +482,7 @@ export function makeCat(stage) {
   }
   const joint = { s: vec(), e: vec(), w: vec(), d: vec(), p: vec() };
   function reach(a) {
-    const { s, e, w, d, p } = joint; s.set(a.side * 0.47, 1.22 + 0.10 * pose.shrug.x, 0.12).applyMatrix4(body.matrixWorld);
+    const { s, e, w, d, p } = joint; s.set(a.side * 0.47, 1.22 + 0.10 * pose.shrug.x, 0.12).applyMatrix4(body.matrix);
     a.g.updateMatrix(); a.g.matrixWorld.copy(a.g.matrix); w.set(0, 0.085, -0.30).applyMatrix4(a.g.matrixWorld);
     d.subVectors(w, s); const D = d.length(); d.divideScalar(D || 1); const k = Math.max(1, D / 1.44), l1 = 0.72 * k, l2 = 0.76 * k, along = clamp((l1 * l1 - l2 * l2 + D * D) / (2 * D), -l1, l1), out = Math.sqrt(Math.max(0.0004, l1 * l1 - along * along));
     p.set(a.side * 0.95, -0.42, -0.12); p.addScaledVector(d, -p.dot(d)).normalize(); e.copy(s).addScaledVector(d, along).addScaledVector(p, out);
@@ -586,7 +586,7 @@ export function makeCat(stage) {
     body.position.set(lean.x.x * 0.8 + sway * 0.05, -0.2 + 0.008 * air - bob * hit * 0.03, BZ + lean.z.x * 0.55); body.rotation.set(lean.z.x * 0.30 - 0.07 * puff + nap * 0.22, 0, -lean.x.x * 0.45 - sway * 0.05); body.scale.set(1 + 0.008 * air + 0.045 * puff, 1 + 0.006 * air - 0.16 * nap, 1 + 0.018 * air + 0.07 * puff); body.updateMatrixWorld(true);
 
     // head: where the look goes, how much of it the head takes, and the pose on top
-    const cam = stage.camera.position, goal = target || cam; v1.set(0, 1.72, 0.14).applyMatrix4(body.matrixWorld); const hx = v1.x, hy = v1.y + (1 - body.scale.y) * 1.6 + p('rise'), hz = v1.z + p('fwd');
+    const cam = stage.camera.position, goal = target || cam; v1.set(0, 1.72, 0.14).applyMatrix4(body.matrix); const hx = v1.x, hy = v1.y + (1 - body.scale.y) * 1.6 + p('rise'), hz = v1.z + p('fwd');
     const at = mood === 'sly' ? cam : goal, dx = at.x - hx, dy = at.y - (hy + 0.73), dz = at.z - (hz + 0.16), k = p('follow'), sly = mood === 'sly' ? 0.45 : k;
     pull(aim.yaw, clamp(Math.atan2(dx, dz) * sly, -0.75, 0.75), 6.5, 1, dt); pull(aim.pitch, clamp(-Math.atan2(dy, Math.hypot(dx, dz)) * sly, -0.35, 0.62), 6.5, 1, dt);
     let nod = p('nod') * RAD + aim.pitch.x + air * 0.010 - bob * (hit - 0.35) * 0.20, turn = p('turn') * RAD + aim.yaw.x + sway * 0.10, roll = p('roll') * RAD + sway * 0.13 + Math.sin(time * 0.61) * 0.010 * life;

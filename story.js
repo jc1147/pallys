@@ -48,7 +48,7 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
     ui.say('Welcome to Pally\u2019s.'); await wait(2.1); ui.say(who.name ? `Reserved for ${who.name}.` : 'One table. Friends only.'); await wait(2.2); cat.mood('smug', 0.5); ui.say('Your dealer tonight is the house cat.'); cat.nod(); sfx('mrrp'); await wait(2.3); await meet();
   }
   // the deck introduces itself: a ring of cards round the cat, to turn and to play with, for as long as you like
-  const ring = makeRing({ stage, room, cat, figures, city, sphere, cards, sound, ui, calm }); stage.add((dt) => ring.update(dt));
+  const ring = makeRing({ stage, room, cat, figures, city, sphere, cards, sound, ui, who, calm }); stage.add((dt) => ring.update(dt));
   async function meet() {
     ui.hush(); order = mix(21); room.plaqueAt?.(0, 7); stage.light({ front: 1.25 }, 1); go('deck', 1.7); cards.pack(order); sfx('shuffle'); await wait(0.5); state.deck = true; ring.open(order); sfx('whoosh'); await wait(0.9); ui.say('Meet the deck. Give it a spin.');
     try { const asked = ui.ask(['Deal me in'], { until }); wait(2.4).then(() => ring.speak(), () => {}); await asked; } finally { state.deck = false; }

@@ -22,8 +22,9 @@ html{overscroll-behavior:none;color-scheme:only light}      /* no browser may da
 #stage{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s;touch-action:pinch-zoom}
 #stage.on{opacity:1}
 #fade{position:fixed;inset:0;background:var(--night);opacity:0;pointer-events:none}
-#low{position:fixed;left:0;right:0;bottom:0;padding:90px 20px calc(26px + var(--b));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;pointer-events:none;background:linear-gradient(to top,rgba(4,5,11,.82),rgba(4,5,11,.5) 45%,rgba(4,5,11,0))}
-#low.clear{background:none}
+#low{position:fixed;left:0;right:0;bottom:0;padding:90px 20px calc(26px + var(--b));display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;pointer-events:none;--shade:linear-gradient(to top,rgba(4,5,11,.82),rgba(4,5,11,.5) 45%,rgba(4,5,11,0))}
+#low::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--shade);transition:opacity .35s}#low.clear::before{opacity:0}
+
 #say{font:400 clamp(25px,7.1vw,40px)/1.14 "Sansita One",Georgia,serif;max-width:15em;text-wrap:balance;text-shadow:0 2px 14px rgba(4,5,11,.9),0 0 2px rgba(4,5,11,.8);min-height:1.14em}
 #say.big{font-size:clamp(38px,11.4vw,76px);line-height:1.02}
 #say.small{font-size:clamp(21px,5.8vw,31px)}
@@ -84,9 +85,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .hand{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 22px}.hand img{width:100%}.hand img:first-child{grid-column:1/-1}
 @media(max-width:560px){#note{padding-top:calc(96px + var(--t))}.two{float:none;width:62%;margin:-78px auto 20px;transform:rotate(-2.2deg)}.paper h2{text-align:center}.paper h2 span{display:inline-block}.paper .sign{font-size:clamp(30px,10vw,56px);white-space:nowrap}}
 /* a phone whose browser bars take a part of the height: the sound button would sit on Svetlana's face, and the words on the gold print */
-@media(max-width:480px) and (min-aspect-ratio:11/20){#tools{right:auto;left:12px;flex-direction:row-reverse}#low{padding-top:56px;background:linear-gradient(to top,rgba(4,5,11,.86),rgba(4,5,11,.78) 68%,rgba(4,5,11,0))}#low.clear{background:none}}
+@media(max-width:480px) and (min-aspect-ratio:11/20){#tools{right:auto;left:12px;flex-direction:row-reverse}main:has(#note:not([hidden]))~#tools{left:auto;right:12px;flex-direction:row}#low{padding-top:56px;--shade:linear-gradient(to top,rgba(4,5,11,.86),rgba(4,5,11,.78) 68%,rgba(4,5,11,0))}}
 /* the smallest iPhones: the shade starts right above the words, so the name plate stays bright */
-@media(max-width:480px) and (min-aspect-ratio:3/5){#low{padding-top:22px;padding-bottom:calc(12px + var(--b));gap:8px;background:linear-gradient(to top,rgba(4,5,11,.86),rgba(4,5,11,.78) 82%,rgba(4,5,11,0))}#low.clear{background:none}}
+@media(max-width:480px) and (min-aspect-ratio:3/5){#low{padding-top:22px;padding-bottom:calc(12px + var(--b));gap:8px;--shade:linear-gradient(to top,rgba(4,5,11,.86),rgba(4,5,11,.78) 82%,rgba(4,5,11,0))}}
 @media(min-width:900px){#low{padding-bottom:calc(26px + var(--b))}#say{max-width:none}#cover{padding-bottom:max(7vh,44px);gap:22px}}
 @media(max-height:700px) and (orientation:portrait){#cover{gap:10px;padding:0 8px calc(12px + var(--b))}#cover h1{font-size:30px}#cover p{font-size:14px}#list{gap:5px}#list button{font-size:17px;padding:6px 10px 7px}#list .in{font-size:15px}}
 /* a small laptop: smaller words, so they leave the picture alone */

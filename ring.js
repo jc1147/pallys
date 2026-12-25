@@ -4,9 +4,9 @@ import { DECK } from './deck.js';
 const N = DECK.length, HALF = N / 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, soft = (t) => t * t * (3 - 2 * t);
 const wrap = (u) => ((((u + HALF) % N) + N) % N) - HALF, first = (v) => ((Math.round(v) % N) + N) % N;
 
-export function makeRing({ stage, room, cat, figures, city, sphere, cards, sound, ui, calm }) {
+export function makeRing({ stage, room, cat, figures, city, sphere, cards, sound, ui, who, calm }) {
   const { V, Q } = cards, sfx = (n, o) => { if (!mum) sound.sfx(n, o); }, canvas = stage.renderer.domElement;
-  let on = false, pos = 0, speed = 0, glide = null, hand = null, still = 0, touched = false, front = -1, told = -1, ticked = 0, trick = null, soonest = [], big = 0, mum = false, shade = 0;
+  let on = false, pos = 0, speed = 0, glide = null, hand = null, still = 0, touched = false, front = -1, told = -1, ticked = 0, trick = null, soonest = [], big = 0, mum = false, shade = 0, aside = 0, view = 0;
   const P = DECK.map(() => ({ p: V(0, 0, 0), q: Q(), s: 1 })), clock = () => stage.time;
 
   // ---- where card i stands. The front one comes toward you, the far ones go behind the cat, and all of them ride up and down
@@ -19,22 +19,25 @@ export function makeRing({ stage, room, cat, figures, city, sphere, cards, sound
       case 'twice': yaw += e * Math.PI * 4; y += arch * 0.2; break;
       case 'record': roll += e * Math.PI * 4; s *= 1 - arch * 0.12; break;
       case 'gone': { const k = t < 0.16 ? 1 - t / 0.16 : t < 0.78 ? 0 : soft((t - 0.78) / 0.22); s *= Math.max(0.0001, k); y -= (1 - k) * 0.5; yaw += (1 - k) * 2.2; break; }
-      case 'up': { const k = t < 0.36 ? soft(t / 0.36) : t < 0.62 ? 1 : 1 - soft((t - 0.62) / 0.38); y += k * 4.6; break; }
+      case 'up': { const up = 0.8 / trick.d, k = t < up ? soft(t / up) : t < 1 - up ? 1 : 1 - soft((t - 1 + up) / up); y += k * 4.6; break; }
       case 'shake': x += Math.sin(t * 46) * 0.07 * (1 - t); roll += Math.sin(t * 46 + 1) * 0.05 * (1 - t); break;
       case 'wings': y += Math.sin(t * Math.PI * 6) * 0.13 * (1 - t) + arch * 0.3; roll += Math.sin(t * Math.PI * 6 + 1) * 0.1 * (1 - t); break;
       case 'grow': s *= 1 + 0.16 * arch; break;
       case 'you': z += arch * 0.5; y += arch * 0.16; tip += arch * 0.08; break;
     } }
+    if (view) y += 1.25 * view * soft(clamp((a - 4) / 3));      // the far cards make room for the window
     o.p.set(x, y, z); o.q.copy(Q(Math.PI / 2 - tip, yaw, roll)); o.s = s; return o;
   }
 
   // ---- a tap on the card in front. back: what has to be put right again, and when
   const later = (sec, fn) => soonest.push({ at: clock() + sec, fn }), calmCat = () => { cat.mood('smug', 0.5); }, santa = () => { cat.wear('santa'); cat.glasses(false); }, quiet = () => { sphere.show('idle'); city.party(0); city.beams(0); room.party(0); stage.light({ lamp: 1, front: 1.25 }, 0.6); };
+  // the card goes up, the cat slides aside, and out of the window the Sphere shows something
+  const outside = (name, mood, opts) => { aside = 1; cat.mood(mood, 0.4); sphere.show(name, opts); later(3, () => { aside = 0; calmCat(); }); later(3.7, quiet); };
   const PLAY = {
-    sphere: ['grow', 1.0, () => { sfx('ding'); sphere.show('heart'); later(3, quiet); }],
+    sphere: ['up', 3.8, () => { sfx('ding'); outside('name', 'awe', { text: `HI ${who.name || 'NEIGHBOR'}`.toUpperCase(), color: '#ff8a1f', last: false }); }],
     cat: ['spin', 0.9, () => { sfx('meow'); cat.mood('proud', 0.25); later(2.2, calmCat); }],
     squahhh: ['you', 1.3, () => { sfx('squahhh', { gain: 0.85 }); figures.kick(); stage.cam.shake = 0.12; cat.mood('awe', 0.15); later(1.9, () => cat.mood('flat', 0.3)); later(3.6, calmCat); }],
-    candy: ['spin', 0.9, () => { sfx('kiss'); sphere.show('candy'); figures.kick(0.5); later(3, quiet); }],
+    candy: ['up', 3.8, () => { sfx('kiss'); figures.kick(0.5); outside('heart', 'proud'); }],
     tee: ['spin', 0.9, () => { sfx('pop'); cat.mood('asleep', 0.7); later(2.6, () => { sfx('mrrp'); cat.mood('awe', 0.2); }); later(3.5, calmCat); }],
     artcar: ['you', 1.1, () => { sfx('boom', { gain: 0.8 }); room.party(1); city.party(1); figures.kick(0.8); cat.mood('party', 0.3); later(2.8, () => { quiet(); calmCat(); }); }],
     dust: ['wings', 1.3, () => { sfx('whoosh'); cat.blink(4); }],
@@ -44,7 +47,7 @@ export function makeRing({ stage, room, cat, figures, city, sphere, cards, sound
     huntridge: ['spin', 0.9, () => { sfx('neon'); room.sign(0, 0.04); later(0.14, () => room.sign(1, 1.2)); city.party(1); later(2.6, quiet); }],
     cone: ['shake', 0.8, () => { sfx('slide'); cat.mood('sly', 0.3); later(1.8, calmCat); }],
     funcity: ['twice', 1.2, () => { sfx('ding'); city.party(1); city.beams(1); later(3, quiet); }],
-    disco: ['twice', 1.4, () => { sfx('whoosh'); sphere.show('disco'); room.party(1); stage.light({ lamp: 0.55 }, 0.4); later(3.6, quiet); }],
+    disco: ['up', 3.8, () => { sfx('whoosh'); room.party(1); stage.light({ lamp: 0.55 }, 0.4); outside('disco', 'party'); }],
     tacos: ['wings', 1.4, () => { sfx('pop'); cat.mood('awe', 0.2); later(1.9, calmCat); }],
     five: ['shake', 0.8, () => { sfx('pop', { rate: 0.7 }); sfx('pop', { rate: 0.7, delay: 0.17 }); cat.mood('flat', 0.2); later(2, calmCat); }],
     chat: ['shake', 1.0, () => { [0, 0.15, 0.27, 0.36, 0.43, 0.49, 0.54].forEach((d, n) => sfx('pop', { delay: d, rate: 0.9 + n * 0.09, gain: 0.8 })); cat.blink(3); }],
@@ -53,7 +56,7 @@ export function makeRing({ stage, room, cat, figures, city, sphere, cards, sound
     song: ['record', 1.2, () => { sfx('scratch', { gain: 0.8 }); figures.kick(0.4); }],
     captain: ['you', 1.2, () => { sfx('mrrp'); cat.wear('captain'); cat.mood('proud', 0.25); later(2.8, () => { santa(); calmCat(); }); }],
   };
-  const settle = () => { const l = soonest; soonest = []; mum = true; l.sort((a, b) => a.at - b.at).forEach((x) => x.fn()); mum = false; trick = null; santa(); };
+  const settle = () => { aside = 0; const l = soonest; soonest = []; mum = true; l.sort((a, b) => a.at - b.at).forEach((x) => x.fn()); mum = false; trick = null; santa(); };
   function play() { if (!on || trick || Math.abs(speed) > 2) return; touched = true; still = 0; const i = first(pos), p = PLAY[DECK[i].key]; if (soonest.length) settle(); trick = { i, t: 0, kind: calm && p[0] !== 'gone' ? 'grow' : p[0], d: p[1] }; p[2](); }
 
   // ---- turning. A throw always ends exactly on a card: the way there is known from the start. It leaves the finger with the finger's own speed and slows down like a real wheel
@@ -78,6 +81,7 @@ export function makeRing({ stage, room, cat, figures, city, sphere, cards, sound
 
   // ---- every frame
   function update(dt) {
+    if (on || view) { view += clamp(aside - view, -dt * 1.5, dt * 1.5); cat.root.position.x = -(stage.tall ? 1.98 : 2.5) * soft(view); }
     if (!on) return; const was = pos; if (glide) { glide.t += dt; const t = clamp(glide.t / glide.T), e = glide.soon ? Math.pow(1 - t, 3) : 1 - soft(t); pos = glide.to + (glide.from - glide.to) * e; if (t >= 1) { pos = glide.to; glide = null; if (big) { big = 0; sfx('ding', { gain: 0.5 }); cat.blink(1); } } } else if (rolled && clock() - rolled > 0.14) { rolled = 0; to(Math.round(pos), 0.35); }
     speed = mix(speed, (pos - was) / Math.max(dt, 0.001), 1 - Math.exp(-dt * 24)); if (trick && (trick.t += dt) >= trick.d) trick = null;
     for (const x of soonest.filter((x) => clock() >= x.at)) { soonest.splice(soonest.indexOf(x), 1); x.fn(); }
@@ -85,7 +89,7 @@ export function makeRing({ stage, room, cat, figures, city, sphere, cards, sound
     for (let i = 0; i < N; i++) { const a = Math.abs(wrap(i - pos)); cards.cards[i].tintTo = mix(0.55, 1.75, soft(clamp(1.25 - a))) * (a > 6 ? 0.8 : 1); }
     if (on && cards.shadow() !== (shade > 0)) cards.shadow(shade > 0); shade -= dt;
     const slow = Math.abs(speed) < 1.6 && !(glide && Math.abs(glide.to - pos) > 0.5); if (slow && told !== now && told !== -2) { told = now; ui.tell(`${DECK[now].title.toLowerCase()}.`); ui.say(DECK[now].line, { small: true }); } else if (!slow && Math.abs(speed) > 5 && told >= 0) { told = -1; ui.hush(); }
-    cat.look(Math.abs(speed) > 0.3 ? V(clamp(speed * 0.5, -2.4, 2.4), 1.7, 1.2) : V(0, 1.75, 1.4)); if (Math.abs(speed) > 0.05 || hand || trick) still = 0; else still += dt;
+    cat.look(view > 0.02 ? V(1.4, 2.1, 5) : Math.abs(speed) > 0.3 ? V(clamp(speed * 0.5, -2.4, 2.4), 1.7, 1.2) : V(0, 1.75, 1.4)); if (Math.abs(speed) > 0.05 || hand || trick) still = 0; else still += dt;
     if (!touched && !calm && !glide && still > 3.1) { still = 0; to(Math.round(pos) + 1, 1.15, false); }      // nobody touches it: it goes on by itself, card by card
   }
 
