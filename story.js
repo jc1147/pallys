@@ -27,7 +27,7 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
     const down = (z) => { const v = V(0, 0.02, z + 0.12).sub(f.p); return H * (0.5 - v.dot(u) / (2 * v.dot(d) * T) - f.up); }; let z = stage.tall ? 1.5 : 0.2; while (z > -1.1 && down(z) > words) z -= 0.05; return z;
   }
   // the two toys can turn on their stands, slowly, as if nobody had touched them
-  const stands = { squahhh: [-2.05, 0, -2.3, 0.3], svetlana: [2.06, 0, -2.3, -0.3] }, turning = {};
+  const stands = { squahhh: [-1.95, 0, -2.3, 0.3], svetlana: [1.93, 0, -2.3, -0.3] }, turning = {};
   const turn = (w, to, sec) => { if (!sec) { delete turning[w]; stands[w][3] = to; figures.place({ [w]: stands[w] }); } else turning[w] = { from: stands[w][3], to, sec, t: 0 }; };
   stage.add((dt) => { for (const w in turning) { const m = turning[w]; m.t = Math.min(m.sec, m.t + dt); const k = m.t / m.sec, e = k * k * (3 - 2 * k); stands[w][3] = m.from + (m.to - m.from) * e; figures.place({ [w]: stands[w] }); if (k >= 1) delete turning[w]; } });
 
@@ -94,7 +94,7 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
     // nobody sees anything now: the moment to paint the big pictures of the party, so a slow phone does not stop at the drop or at the wall of names
     imageOf(mine).getContext('2d').getImageData(0, 0, 1, 1); names.set(everybody()); await wait(0.65);
     // the other eye
-    sound.loop('hum', true, 1); sphere.show('eye', { open: 0, look: [0, 0], pupil: 0.15 }); stage.cam.mx = stage.cam.my = 0; go('eye', 2.6, { arc: 3.1 }); await wait(1.0); stage.light({ back: 1.15 }, 0.6); sphere.set({ open: 1 }); await wait(1.9); sphere.set({ look: [-0.55, 0.1] }); await wait(0.75); sphere.set({ look: [0.5, -0.05] }); await wait(0.75); sphere.set({ look: [0, 0], pupil: 0.9 }); await wait(0.95);
+    sound.loop('hum', true, 1); sphere.show('eye', { open: 0, look: [0, 0], pupil: 0.15 }); stage.cam.mx = stage.cam.my = 0; go('eye', 2.6, { arc: 2 }); await wait(1.0); stage.light({ back: 1.15 }, 0.6); sphere.set({ open: 1 }); await wait(1.9); sphere.set({ look: [-0.55, 0.1] }); await wait(0.75); sphere.set({ look: [0.5, -0.05] }); await wait(0.75); sphere.set({ look: [0, 0], pupil: 0.9 }); await wait(0.95);
   }
 
   // ---- 4. the Sphere knows
