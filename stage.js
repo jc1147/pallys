@@ -11,6 +11,7 @@ export const SHOTS = {
   door: { at: [0, 2.1, -3.2], from: [0, 0.10, 1], w: 4.7, h: 7.4, up: 0.27, wide: 0.245 },   // the guest list: two eyes up high
   dark: { at: [0, 2.1, -3.2], from: [0, 0.10, 1], w: 3.7, h: 5.4, up: 0.10 },      // two eyes in the dark
   seat: { at: [0, 2.35, -3.2], from: [0, 0.17, 1], w: 5.3, h: 9.2, up: 0.07, stout: 0.125, land: { h: 9.7, wide: 0.02 } },     // you sit down: sign, cat, table
+  deck: { at: [0, 1.62, 0.9], from: [0, 0.25, 1], w: 2.02, h: 3.7, up: 0.085, stout: 0.105, land: { h: 3.95, wide: 0.075 } },      // the ring of cards, the cat looks over the one in front
   choose: { at: [0, 0, 0.45], from: [0, 1, 0.34], w: 4.2, h: 6.6, up: 0.05, stout: 0.07, land: { at: [0, 0, -0.2], h: 6.6, wide: 0.05 } },     // over the cards
   face: { at: [0, 2.2, -3.2], from: [0.05, 0.08, 1], w: 4.1, h: 4.4, up: 0.08, land: { h: 4.9 } },   // the cat, close
   proud: { at: [0, 1.85, -2.6], from: [0, 0.05, 1], w: 3.55, h: 5.6, up: 0.09, stout: 0.225, land: { h: 6.3, wide: 0.15 } },  // the cat with a card in both paws
@@ -95,6 +96,11 @@ export async function makeStage(canvas, { dpr = 0, still = false } = {}) {
     ratio(v) { ratio = v; stage.size(W, H); }, get dpr() { return ratio; },
     step(dt) { clock += dt; for (const j of jobs) j(dt, clock); lights(dt); moveCamera(dt); },
     draw() { renderer.render(scene, camera); },
+    // one picture in any size, painted behind the black: returns it as a canvas and leaves the stage as it was
+    photo(w, h, shot) {
+      const keep = [W, H, ratio]; ratio = 1; stage.size(w, h); const f = frame(shot); camera.position.copy(f.p); camera.up.set(0, 1, 0); camera.lookAt(f.l); camera.fov = f.fov; camera.setViewOffset(w, h, 0, (shot.shift || 0) * h, w, h); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); renderer.render(scene, camera);
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0, w, h); ratio = keep[2]; stage.size(keep[0], keep[1]); return c;
+    },
   };
   return stage;
 }

@@ -7,7 +7,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Merry Christmas, Pally's"><meta property="og:description" content="You are on the list. Take a seat, pick a card, and don’t tell the cat."><meta property="og:url" content="https://jc1147.github.io/pallys/"><meta property="og:image" content="https://jc1147.github.io/pallys/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A tuxedo cat in a Santa hat behind a green card table, under a red neon sign that says Pally’s"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex, nofollow, noimageindex">
 <link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="touch.png">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin><link rel="modulepreload" href="main.js"><link rel="modulepreload" href="deck.js"><link rel="modulepreload" href="guests.js"><link rel="modulepreload" href="sound.js"><link rel="modulepreload" href="stage.js"><link rel="modulepreload" href="story.js"><link rel="modulepreload" href="trick.js"><link rel="modulepreload" href="cards.js"><link rel="modulepreload" href="names.js"><link rel="modulepreload" href="room.js"><link rel="modulepreload" href="cat.js"><link rel="modulepreload" href="figures.js"><link rel="modulepreload" href="city.js"><link rel="modulepreload" href="sphere.js"><link rel="modulepreload" href="drones.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin><link rel="modulepreload" href="main.js"><link rel="modulepreload" href="deck.js"><link rel="modulepreload" href="guests.js"><link rel="modulepreload" href="sound.js"><link rel="modulepreload" href="stage.js"><link rel="modulepreload" href="story.js"><link rel="modulepreload" href="ring.js"><link rel="modulepreload" href="trick.js"><link rel="modulepreload" href="cards.js"><link rel="modulepreload" href="names.js"><link rel="modulepreload" href="room.js"><link rel="modulepreload" href="cat.js"><link rel="modulepreload" href="figures.js"><link rel="modulepreload" href="city.js"><link rel="modulepreload" href="sphere.js"><link rel="modulepreload" href="drones.js">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04050b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +56,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 @media(max-height:620px) and (orientation:portrait){#eyes{top:max(38px,calc(50% - 216px))}}@media(max-height:480px){#eyes{display:none}}
 #piles button{position:fixed;touch-action:none;border-radius:16px;transition:box-shadow .15s}
 #piles button:focus-visible{box-shadow:0 0 0 3px var(--gold);outline:none}
+/* beside the ring of cards. A finger swipes, so on a phone the arrows are only there for a screen reader */
+#turn button{position:fixed;top:44%;width:54px;height:54px;margin-top:-27px;border-radius:27px;display:grid;place-items:center;color:var(--cream);background:rgba(10,8,16,.6);box-shadow:inset 0 0 0 1.5px rgba(201,150,63,.75);transition:background .2s,transform .12s}#turn button:hover{background:rgba(70,22,32,.9)}#turn button:active{transform:scale(.93)}#turn svg{width:26px;height:26px}
+#turn button:first-child{left:max(6px,calc(50% - min(20vh,29vw) - 62px))}#turn button:last-child{right:max(6px,calc(50% - min(20vh,29vw) - 62px))}#turn button:nth-child(2){left:50%;width:min(38vh,56vw);height:58vh;margin:-29vh 0 0 max(-19vh,-28vw);border-radius:18px;pointer-events:none;background:none;box-shadow:none}#turn button:nth-child(2):focus-visible{outline-offset:0}
+@media(pointer:coarse){#turn button{opacity:0;pointer-events:none}#turn button:first-child{left:0}#turn button:last-child{right:0}}
 #tools{position:fixed;top:calc(10px + var(--t));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:5}
 #tools button{min-width:46px;height:46px;border-radius:23px;background:rgba(10,8,16,.55);display:grid;place-items:center;font-weight:700;font-size:16px;padding:0 11px;color:var(--cream)}
 #tools button:hover{background:rgba(70,22,32,.85)}#tools svg{width:24px;height:24px;display:block}
@@ -72,6 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .paper .list{font:400 23px/1.3 "League Gothic",Impact,sans-serif;letter-spacing:.035em;color:var(--ox);border-top:2px solid #dcb977;border-bottom:2px solid #dcb977;padding:14px 0 15px;margin:0 0 20px;text-wrap:balance}.paper .list b{display:block;font:700 13.5px/1.3 Barlow,sans-serif;letter-spacing:.02em;color:#8f5a2a;margin-bottom:5px}
 .paper .ps{font-size:16.5px;color:#6d3a3c;margin-bottom:22px}
 .photo{display:block;border-radius:11px;box-shadow:0 10px 26px rgba(58,15,22,.32);background:#e9d8b4;height:auto}
+.mine{width:100%;margin:6px 0 22px;background:#0a0c18;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .two{float:right;width:min(46%,236px);margin:4px -8px 14px 20px;transform:rotate(3deg)}
 .do{display:flex;flex-wrap:wrap;gap:12px;clear:both}.do button{animation:none;font-size:19px;padding:11px 22px 12px;min-height:52px}
 .do .go{background:var(--ox);color:var(--cream);box-shadow:0 4px 0 #2d060d}.do .alt{color:var(--ox);background:none;box-shadow:inset 0 0 0 2px #b98a35}.do .alt:hover{background:#f0ddb6}
@@ -105,6 +110,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
     <p id="hint">Tap your name. Sound on. It’s that kind of place.</p>
   </section>
   <div id="piles"></div>
+  <div id="turn" hidden><button type="button" aria-label="The card before"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" aria-label="Play with this card"></button><button type="button" aria-label="The next card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   <div id="low" class="clear">
     <div id="say" role="status" aria-live="polite"></div>
     <div id="fate" hidden></div>
@@ -124,6 +130,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
       <p class="list"><b>On the list, tonight and always</b><span id="everybody"></span></p>
       <p class="ps">P.S. The cat would like it on record that the ornament was already like that.</p>
       <div class="hand" id="allfive" hidden></div>
+      <img class="photo mine" id="mine" width="1080" height="1350" alt="" hidden>
       <div class="do"><button class="go" id="copy" type="button">Copy my card for the chat</button><button class="alt" id="photos" type="button">See the photos</button><button class="alt" id="again" type="button">Deal me in again</button></div>
       <p class="fine">Festival photo by @visual_panick.</p>
     </div>

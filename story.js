@@ -2,8 +2,11 @@
 import { DECK } from './deck.js';
 import { mix, deal, gather, answer } from './trick.js';
 import { PHOTOS } from './cards.js';
+import { SPHERE } from './stage.js';
 import { GUESTS, HOSTS } from './guests.js';
+import { makeRing } from './ring.js';
 
+const PICTURE = { at: [SPHERE.x, SPHERE.y + 6, SPHERE.z], from: [0.10, 0.13, 1], w: 60, h: 80, up: 0, shift: 0.02 };      // how the picture for the chat looks at the Sphere
 const BAR = (60 / 124) * 4;                 // one bar of the party music, in seconds
 class Cut extends Error {}                  // thrown to jump to the next chapter when somebody taps Skip
 
@@ -14,7 +17,7 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
   const tick = () => { waits = waits.filter((w) => { if (cutting) { w.no(new Cut()); return false; } if (w.test()) { w.ok(); return false; } return true; }); };
   const sfx = (n, o) => sound.sfx(n, o), song = (n, o) => { playing = n || ''; songTime.start(n); songTime.t0 += o?.delay || 0; return sound.music(n, o); }, go = (n, s, o) => stage.go(n, calm ? 0 : s, o);
   const everybody = () => [...new Set([...GUESTS, ...HOSTS, ...(who.name ? [who.name] : [])])], painted = {}, imageOf = (id) => (painted[id] ??= ui.cardImage(DECK[id].key));
-  const state = { outside: false, fate: false, hand: false, big: -1, show: false };
+  const state = { outside: false, fate: false, hand: false, big: -1, show: false, deck: false };
 
   cat.avoid?.(room.ornament.pos);           // paws push the ornament, they never go into it
 
@@ -42,8 +45,14 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
   async function arrive() {
     ui.hush(); room.plaque(who.name || 'The Pally\u2019s'); go('dark', 1.1); await wait(0.95); sfx('lamp'); room.cone(1, 0.2); stage.light({ lamp: 1, front: 0.75, sky: 0.7, env: 1 }, 0.16); cat.eyes(0); cat.mood('flat', 0.1); cat.blink(1); await wait(0.55); go('seat', 2.8);
     await wait(0.55); sfx('neon'); room.sign(1, 1.5); stage.light({ neon: 1 }, 1.3); await wait(1.0); song('lounge', { fade: 0.05 }); figures.bob(1); city.power(1, 1.8); room.snowglow(1); sphere.cut(1.4); sphere.show('idle'); stage.light({ back: 1 }, 2); cat.mood('calm', 0.6);
-    ui.say('Welcome to Pally\u2019s.'); await wait(2.1); ui.say(who.name ? `Reserved for ${who.name}.` : 'One table. Friends only.'); await wait(2.2); cat.mood('smug', 0.5); ui.say('Your dealer tonight is the house cat.'); cat.nod(); sfx('mrrp'); await wait(1.0);
-    await ui.ask(['Deal me in'], { until });
+    ui.say('Welcome to Pally\u2019s.'); await wait(2.1); ui.say(who.name ? `Reserved for ${who.name}.` : 'One table. Friends only.'); await wait(2.2); cat.mood('smug', 0.5); ui.say('Your dealer tonight is the house cat.'); cat.nod(); sfx('mrrp'); await wait(2.3); await meet();
+  }
+  // the deck introduces itself: a ring of cards round the cat, to turn and to play with, for as long as you like
+  const ring = makeRing({ stage, room, cat, figures, city, sphere, cards, sound, ui, calm }); stage.add((dt) => ring.update(dt));
+  async function meet() {
+    ui.hush(); order = mix(21); room.plaqueAt?.(0, 7); stage.light({ front: 1.25 }, 1); go('deck', 1.7); cards.pack(order); sfx('shuffle'); await wait(0.5); state.deck = true; ring.open(order); sfx('whoosh'); await wait(0.9); ui.say('Meet the deck. Give it a spin.');
+    try { const asked = ui.ask(['Deal me in'], { until }); wait(2.4).then(() => ring.speak(), () => {}); await asked; } finally { state.deck = false; }
+    ui.hush(); sfx('gather'); stage.light({ front: 0.75 }, 0.8); await wait(ring.close(order) - 0.35);
   }
 
   // ---- 2. the trick
@@ -56,7 +65,7 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
     go('edge', 0.85); cat.mood('sly', 0.3); cat.look(null); await wait(0.75); const o = room.ornament.pos; cat.paw('R', V(o.x - 0.34, o.y + 0.06, o.z + 0.02), { lift: 0.1 }); await wait(0.5); sfx('slide'); room.ornament.nudge(step); cat.paw('R', V(o.x - 0.2, o.y + 0.02, o.z + 0.03), { lift: 0.02 }); ui.say(text); await wait(0.95); cat.paw('R', null); cat.mood('calm', 0.3); cat.blink(1); await wait(0.6); if (step < 3) order.forEach((id, n) => cards.fly(cards.cards[id], { p: V(0, 0.32 + (21 - n) * 0.0125, -2.2), q: cards.DOWN, dur: 0.4, arc: 0.1, ease: 'inOut' })); await wait(0.4);
   }
   async function trick() {
-    ui.hush(); order = mix(21); room.plaqueAt?.(0, 7); go('choose', 1.35); await wait(0.5); cards.pack(order); sfx('shuffle'); cards.riffle(); await wait(1.0);
+    ui.hush(); order = mix(21); room.plaqueAt?.(0, 7); go('choose', 1.35); await wait(0.5); cards.pack(order); cards.shadow(true); sfx('shuffle'); cards.riffle(); await wait(1.0);
     ui.say('Pick a card. In your head.'); await hand(0.125); ui.say('Got one? Don\u2019t tell the cat.'); await ui.ask(['Got one'], { until });
     await collect(await which('Tap the pile it\u2019s in.')); await nudge(1, 'The cat saw nothing.');
     go('choose', 0.85); await wait(0.45); ui.hush(); await hand(0.085); await collect(await which('And where is it now?')); await nudge(2, 'Still nothing.');
@@ -105,9 +114,15 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
     await bar(up + 1.75); drones.fire(8); await bar(up + 3.75); drones.fire(7); await bar(up + 5.75); city.beams(0.8); drones.show('cat'); sphere.show('heart'); drones.fire(7); await bar(up + 8.5);
   }
 
+  // the picture for the chat: your card on the Sphere over the town. Taken while the screen is black, so nobody sees it being made
+  function snapshot(owner = who.name) {
+    const away = [names.root, drones.root], was = away.map((r) => r.visible); away.forEach((r) => { r.visible = false; }); sphere.cut(0.01); sphere.show('card', { image: imageOf(mine), color: DECK[mine].led, title: DECK[mine].title }); city.power(1, 0); for (let i = 0; i < 28; i++) sphere.update(0.1, stage.time); for (let i = 0; i < 12; i++) city.update(0.07, stage.time);
+    try { ui.picture(stage.photo(1080, 1350, PICTURE), DECK[mine], owner); } catch (e) { console.warn(e); } away.forEach((r, i) => { r.visible = was[i]; });
+  }
+
   // ---- 5. back at the table
   async function fate() {
-    ui.skip(false); ui.hush(); state.show = false; await ui.fade(1, 0.7); await Promise.race([cards.photosReady(), wait(1.2)]); names.off(0.01); drones.off(); city.party(0); city.beams(0.35); city.snow(1); room.snow?.(1, 0); city.power(1, 0); sphere.cut?.(0.01); sphere.show('idle'); drones.root.visible = false; state.outside = false; song('home', { fade: 1.6 }); room.sign(1, 0.01); room.cone(1, 0.01); room.snowglow(1); room.party(0.55); stage.light({ lamp: 0.85, neon: 1, front: 1.3, sky: 0.8, env: 1, back: 1 }, 0.01);
+    ui.skip(false); ui.hush(); state.show = false; await ui.fade(1, 0.7); snapshot(); await Promise.race([cards.photosReady(), wait(1.2)]); names.off(0.01); drones.off(); city.party(0); city.beams(0.35); city.snow(1); room.snow?.(1, 0); city.power(1, 0); sphere.cut?.(0.01); sphere.show('idle'); drones.root.visible = false; state.outside = false; song('home', { fade: 1.6 }); room.sign(1, 0.01); room.cone(1, 0.01); room.snowglow(1); room.party(0.55); stage.light({ lamp: 0.85, neon: 1, front: 1.3, sky: 0.8, env: 1, back: 1 }, 0.01);
     cat.eyes(0); cat.wear('captain'); cat.glasses(true); cat.mood('proud', 0.01); cat.look(null); figures.bob(0.6); cards.hide(); const c = cards.cards[mine]; c.tint = c.tintTo = 1.55; cards.put(c, V(0, 0.9, -2.02), stand(0), 1.14); cards.hold(c, tray, V(0, 0, 0), stand(0), 1.14); for (const x of ['L', 'R']) cat.paw(x, V(x === 'L' ? -0.64 : 0.64, 0.6, -1.96), { lift: 0, curl: 0.45, sec: 0.1 });
     stage.go('proud', 0); await ui.fade(0, 0.9); ui.say('Told you.'); await wait(2.1); ui.hush(); cat.mood('smug', 0.5); go('seat', 1.6); state.fate = true; cat.paw('L', null); cat.paw('R', null); sfx('whoosh'); stage.light({ front: 1.5 }, 1.2); c.tintTo = 2.1;
     cards.fly(c, { p: () => cards.near(1, 1.6, { fw: 0.6, fh: stage.tall ? 0.46 : 0.56, y: stage.tall ? 0.14 : 0.13, sway: 0.07 }), dur: 1.3, spin: 1, ease: 'inOut' }); await wait(1.35); ui.tell(`${DECK[mine].title.toLowerCase()}. ${DECK[mine].fortune}`); ui.fate(DECK[mine].fortune); await ui.ask(['One last hand'], { until });
@@ -133,5 +148,5 @@ export function makeStory({ stage, room, cat, figures, city, sphere, drones, nam
   async function replay() { await ui.fade(1, 0.5); dark(); lit(); song('lounge', { fade: 0.4 }); await ui.fade(0, 0.6); return run(1); }
   // the phone was turned while the photos lie on the table: they move to their places for the new shape, so every one can be tapped
   const relay = () => { if (state.hand) cards.photos.forEach((c, i) => { if (i !== state.big) cards.fly(c, { ...spot(i), dur: 0.5, ease: 'inOut' }); }); };
-  return { door, lit, run, replay, tick, state, enlarge, relay, photoAt, skip() { cutting = true; }, get mine() { return mine; }, set mine(v) { mine = v; }, get playing() { return playing; }, };
+  return { ring, snapshot, door, lit, run, replay, tick, state, enlarge, relay, photoAt, skip() { cutting = true; }, get mine() { return mine; }, set mine(v) { mine = v; }, get playing() { return playing; }, };
 }

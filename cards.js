@@ -72,6 +72,7 @@ export async function makeCards(stage) {
   const api = {
     gap, root, cards, photos, fly, put, slot, V, Q, UP, DOWN, HAND, WRONG: cards[WRONG_ID], sheet: ink.image,
     // the deck as a face down stack, first card of the order on top
+    shadow(on) { if (on !== undefined) mesh.castShadow = on; return mesh.castShadow; },      // cards that hang in the air in front of the words throw none
     pack(order, at = HAND) { order.forEach((id, n) => { put(cards[id], stack(n, at), DOWN); cards[id].tint = cards[id].tintTo = LIT; }); },
     // deal face up in three piles. each(n, k) is called when a card leaves, so paws and sounds can follow. Returns the seconds it takes
     deal(order, { gap = 0.125, dur = 0.46, each } = {}) { seed += 13; piles = [[], [], []]; order.forEach((id, n) => { const k = n % 3, j = Math.floor(n / 3), s = slot(k, j, seed); piles[k].push(cards[id]); cards[id].tintTo = LIT; cards[id].liftTo = 0; fly(cards[id], { ...s, dur, delay: n * gap, arc: 0.42, bend: 0.16, start: () => each?.(n, k) }); }); return order.length * gap + dur; },
